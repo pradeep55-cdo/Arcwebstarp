@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArcLabs — Swap</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root{
+    --bg: #0a0e1a;
+    --surface: #11172a;
+    --surface-2: #161d35;
+    --border: #232b45;
+    --indigo: #6c5ce7;
+    --indigo-soft: rgba(108,92,231,0.14);
+    --teal: #2dd4bf;
+    --teal-soft: rgba(45,212,191,0.12);
+    --text: #f4f6fb;
+    --muted: #8b93ab;
+    --danger: #f87171;
+    --radius: 14px;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: radial-gradient(1200px 600px at 50% -10%, #161d3a 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    padding: 32px 20px 60px;
+  }
+  .wrap{ max-width: 480px; margin: 0 auto; }
+
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    max-width: 980px; margin: 0 auto 36px; flex-wrap:wrap; gap:12px;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand-mark{
+    width:34px; height:34px; border-radius:9px;
+    background: linear-gradient(135deg, var(--indigo), #4338ca);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk'; font-weight:700; font-size:15px;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.06), 0 6px 18px -6px rgba(108,92,231,0.6);
+  }
+  .brand-name{ font-family:'Space Grotesk'; font-weight:600; font-size:17px; }
+  .pills{ display:flex; align-items:center; gap:10px; }
+  .net-pill{
+    display:flex; align-items:center; gap:6px;
+    font-family:'JetBrains Mono'; font-size:12px; color: var(--teal);
+    background: var(--teal-soft); border:1px solid rgba(45,212,191,0.25);
+    padding:6px 12px; border-radius:999px;
+  }
+  .net-pill .dot{ width:6px; height:6px; border-radius:50%; background:var(--teal); box-shadow:0 0 8px var(--teal); }
+  .wallet-btn{
+    font-family:'Inter'; font-weight:600; font-size:13px;
+    background: var(--text); color:#0a0e1a; border:none;
+    padding:10px 16px; border-radius:10px; cursor:pointer;
+  }
+  .wallet-btn:hover{ opacity:0.88; }
+  .wallet-btn.connected{ background: var(--surface-2); color: var(--text); border:1px solid var(--border); }
+
+  .hero{ max-width:980px; margin:0 auto 26px; }
+  .hero h1{
+    font-family:'Space Grotesk'; font-size:26px; font-weight:700;
+    margin:0 0 8px; display:flex; align-items:center; gap:10px;
+  }
+  .hero p{ color: var(--muted); margin:0; font-size:14.5px; line-height:1.5; max-width:540px; }
+
+  .net-note{
+    max-width:980px; margin: 0 auto 22px; font-size:12.5px; color: var(--muted);
+    background: var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:11px 14px; display:none; line-height:1.5;
+  }
+  .net-note.show{ display:block; }
+  .net-note.err{ color: var(--danger); border-color: rgba(248,113,113,0.3); }
+  .net-note code{ font-family:'JetBrains Mono'; font-size:11px; color: var(--text); background: var(--surface-2); padding:1px 5px; border-radius:5px; }
+
+  .card{
+    background: var(--surface); border:1px solid var(--border);
+    border-radius: var(--radius); padding: 22px;
+  }
+
+  .panel{
+    background: var(--surface-2); border:1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px; position:relative;
+  }
+  .panel-label{ font-size:11.5px; color: var(--muted); margin-bottom:8px; display:flex; justify-content:space-between; }
+  .panel-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .panel-row input{
+    background:none; border:none; color:var(--text); font-family:'Space Grotesk';
+    font-size:24px; font-weight:600; width:100%; outline:none; padding:0;
+  }
+  .panel-row input::placeholder{ color:#3c4564; }
+  .panel-row input[readonly]{ color: var(--muted); }
+
+  .token-select{
+    display:flex; align-items:center; gap:7px;
+    background: var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:7px 10px 7px 8px; cursor:pointer; flex:0 0 auto;
+  }
+  .token-select select{
+    background:none; border:none; color:var(--text); font-family:'JetBrains Mono';
+    font-weight:600; font-size:13px; outline:none; cursor:pointer; -webkit-appearance:none; appearance:none;
+  }
+  .token-select select option{ background: var(--surface-2); color: var(--text); }
+  .coin-dot{ width:20px; height:20px; border-radius:50%; flex:0 0 auto; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; }
+  .coin-dot.usdc{ background:#2775ca33; color:#5b9bdc; border:1px solid #2775ca55; }
+  .coin-dot.eurc{ background:#2dd4bf22; color:#2dd4bf; border:1px solid #2dd4bf55; }
+
+  .balance-row{ font-size:11px; color:#5b6480; margin-top:6px; display:flex; justify-content:space-between; }
+  .balance-row a{ color: var(--indigo); text-decoration:none; font-weight:600; }
+
+  .flip-wrap{ display:flex; justify-content:center; margin: -6px 0; position:relative; z-index:2; }
+  .flip-btn{
+    width:36px; height:36px; border-radius:10px; background: var(--surface);
+    border:1px solid var(--border); color: var(--indigo); cursor:pointer;
+    display:flex; align-items:center; justify-content:center; font-size:15px;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .flip-btn:hover{ border-color: var(--indigo); transform: rotate(180deg); }
+
+  .info-box{
+    margin-top:16px; padding:13px 14px; border-radius:11px;
+    background: var(--surface-2); border:1px solid var(--border);
+    font-size:12.5px; color: var(--muted); line-height:1.7;
+  }
+  .info-box .row{ display:flex; justify-content:space-between; gap:10px; }
+  .info-box .row span:last-child{ color: var(--text); font-family:'JetBrains Mono'; font-size:11.5px; }
+  .info-box .demo-flag{ color: var(--teal); }
+
+  .slippage-row{ display:flex; gap:8px; margin-top:14px; }
+  .slip-btn{
+    flex:1; padding:8px; border-radius:8px; border:1px solid var(--border);
+    background: var(--surface-2); color: var(--muted); font-size:12px; font-weight:600;
+    font-family:'JetBrains Mono'; cursor:pointer; transition: all 0.12s ease;
+  }
+  .slip-btn.active{ background: var(--indigo-soft); border-color: var(--indigo); color: var(--indigo); }
+
+  .swap-btn{
+    width:100%; margin-top:18px; padding:14px; border-radius:11px; border:none;
+    background: linear-gradient(135deg, var(--indigo), #4338ca);
+    color:#fff; font-family:'Space Grotesk'; font-weight:600; font-size:15px;
+    cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .swap-btn:disabled{ opacity:0.4; cursor:not-allowed; }
+  .swap-btn:not(:disabled):hover{ opacity:0.92; }
+
+  .spinner{
+    width:15px; height:15px; border-radius:50%;
+    border:2px solid rgba(255,255,255,0.35); border-top-color:#fff;
+    animation: spin 0.7s linear infinite; display:none;
+  }
+  .swap-btn.loading .spinner{ display:inline-block; }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+
+  .success{
+    margin-top:16px; padding:15px; border-radius:11px;
+    background: var(--teal-soft); border:1px solid rgba(45,212,191,0.3);
+    display:none; font-size:12.5px; line-height:1.6;
+  }
+  .success.show{ display:block; }
+  .success .s-title{ font-family:'Space Grotesk'; font-weight:600; color: var(--teal); margin-bottom:6px; }
+  .success .row{ display:flex; justify-content:space-between; gap:10px; color: var(--muted); }
+  .success .row span:last-child{ font-family:'JetBrains Mono'; color: var(--text); font-size:11px; word-break:break-all; text-align:right; }
+
+  @media (max-width:520px){ .topbar, .hero, .net-note{ max-width:none; } }
+
+  /* toast notifications */
+  .toast-stack{
+    position: fixed; top: 18px; right: 18px; z-index: 999;
+    display:flex; flex-direction:column; gap:10px; max-width: 320px;
+  }
+  .toast{
+    display:flex; align-items:flex-start; gap:10px;
+    background: var(--surface-2); border:1px solid var(--border);
+    border-left: 3px solid var(--indigo);
+    border-radius: 10px; padding: 12px 14px;
+    font-size: 13px; line-height:1.45; color: var(--text);
+    box-shadow: 0 12px 30px -10px rgba(0,0,0,0.6);
+    animation: toast-in 0.25s ease-out;
+  }
+  .toast.success{ border-left-color: var(--teal); }
+  .toast.error{ border-left-color: var(--danger); }
+  .toast.leaving{ animation: toast-out 0.2s ease-in forwards; }
+  .toast .t-icon{
+    width:20px; height:20px; border-radius:50%; flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:11px; line-height:1;
+    background: var(--indigo-soft); color: var(--indigo);
+  }
+  .toast.success .t-icon{ background: var(--teal-soft); color: var(--teal); }
+  .toast.error .t-icon{ background: rgba(248,113,113,0.14); color: var(--danger); }
+  .toast .t-body{ flex:1; }
+  .toast .t-title{ font-weight:600; font-family:'Space Grotesk'; font-size:13px; margin-bottom:2px; }
+  .toast .t-msg{ color: var(--muted); font-size:12px; }
+  .toast .t-close{
+    background:none; border:none; color: var(--muted); cursor:pointer; font-size:14px;
+    line-height:1; padding:0 0 0 4px; flex:0 0 auto;
+  }
+  @keyframes toast-in{ from{ opacity:0; transform: translateX(24px); } to{ opacity:1; transform: translateX(0); } }
+  @keyframes toast-out{ from{ opacity:1; transform: translateX(0); } to{ opacity:0; transform: translateX(24px); } }
+</style>
+</head>
+<body>
+<div class="toast-stack" id="toastStack"></div>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">◎</div>
+    <div class="brand-name">ArcLabs</div>
+  </div>
+  <div class="pills">
+    <div class="net-pill"><span class="dot"></span> ARC Testnet · Chain 5042002</div>
+    <button class="wallet-btn" id="walletBtn">Connect Wallet</button>
+  </div>
+</div>
+
+<div class="hero">
+  <h1>🔁 Swap</h1>
+  <p>Swap testnet stablecoins on ARC Testnet. Connecting your wallet will add the Arc Testnet network automatically if it isn't already configured.</p>
+</div>
+
+<div class="net-note" id="netNote"></div>
+
+<div class="wrap">
+  <div class="card">
+
+    <div class="panel">
+      <div class="panel-label"><span>From</span><span id="fromUsd"></span></div>
+      <div class="panel-row">
+        <input type="number" id="fromAmount" placeholder="0.0" min="0" step="any">
+        <div class="token-select">
+          <span class="coin-dot usdc" id="fromDot">$</span>
+          <select id="fromToken">
+            <option value="USDC">USDC</option>
+            <option value="EURC">EURC</option>
+          </select>
+        </div>
+      </div>
+      <div class="balance-row"><span>Balance: <span id="fromBalance">25.00</span></span><a href="#" id="maxBtn">Max</a></div>
+    </div>
+
+    <div class="flip-wrap">
+      <button class="flip-btn" id="flipBtn" title="Flip direction">⇅</button>
+    </div>
+
+    <div class="panel">
+      <div class="panel-label"><span>To (estimated)</span><span id="toUsd"></span></div>
+      <div class="panel-row">
+        <input type="number" id="toAmount" placeholder="0.0" readonly>
+        <div class="token-select">
+          <span class="coin-dot eurc" id="toDot">€</span>
+          <select id="toToken">
+            <option value="EURC">EURC</option>
+            <option value="USDC">USDC</option>
+          </select>
+        </div>
+      </div>
+      <div class="balance-row"><span>Balance: <span id="toBalance">0.00</span></span></div>
+    </div>
+
+    <div class="slippage-row">
+      <button class="slip-btn" data-slip="0.1">0.1%</button>
+      <button class="slip-btn active" data-slip="0.5">0.5%</button>
+      <button class="slip-btn" data-slip="1">1%</button>
+    </div>
+
+    <div class="info-box">
+      <div class="row"><span>Rate</span><span id="rateDisplay">1 USDC ≈ 0.92 EURC</span></div>
+      <div class="row"><span>Network fee</span><span>~0.01 USDC</span></div>
+      <div class="row"><span>Slippage tolerance</span><span id="slipDisplay">0.5%</span></div>
+      <div class="row"><span class="demo-flag">⚠ demo rate</span><span>not live market data</span></div>
+    </div>
+
+    <button class="swap-btn" id="swapBtn" disabled>
+      <span class="spinner"></span>
+      <span id="swapLabel">Enter an amount</span>
+    </button>
+
+    <div class="success" id="successBox">
+      <div class="s-title">✓ Swap complete</div>
+      <div class="row"><span>You sent</span><span id="outSent">—</span></div>
+      <div class="row"><span>You received</span><span id="outReceived">—</span></div>
+      <div class="row"><span>Tx hash</span><span id="outTx">—</span></div>
+      <div class="row"><span>Network</span><span>ARC Testnet · 5042002</span></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ---- toast notifications ----
+  const toastStack = document.getElementById('toastStack');
+  function showToast(type, title, msg, duration = 4000){
+    const icons = { success: '✓', error: '!', info: 'i' };
+    const el = document.createElement('div');
+    el.className = 'toast ' + type;
+    el.innerHTML = `
+      <span class="t-icon">${icons[type] || icons.info}</span>
+      <div class="t-body">
+        <div class="t-title">${title}</div>
+        ${msg ? `<div class="t-msg">${msg}</div>` : ''}
+      </div>
+      <button class="t-close">✕</button>
+    `;
+    const remove = () => { el.classList.add('leaving'); setTimeout(() => el.remove(), 200); };
+    el.querySelector('.t-close').addEventListener('click', remove);
+    toastStack.appendChild(el);
+    setTimeout(remove, duration);
+  }
+
+  // Real Arc Testnet chain parameters (Circle's Arc L1 testnet)
+  const ARC_TESTNET = {
+    chainId: '0x4cef52', // 5042002
+    chainName: 'Arc Testnet',
+    nativeCurrency: { name: 'USD Coin', symbol: 'USDC', decimals: 18 },
+    rpcUrls: ['https://rpc.testnet.arc.network', 'https://5042002.rpc.thirdweb.com'],
+    blockExplorerUrls: ['https://testnet.arcscan.app']
+  };
+
+  const netNote = document.getElementById('netNote');
+  const walletBtn = document.getElementById('walletBtn');
+  let walletConnected = false;
+
+  function showNote(msg, isErr){
+    netNote.innerHTML = msg;
+    netNote.classList.add('show');
+    netNote.classList.toggle('err', !!isErr);
+  }
+
+  async function addArcTestnet(){
+    if(!window.ethereum){
+      showNote('No browser wallet detected. Install <a href="https://metamask.io" target="_blank" style="color:var(--teal)">MetaMask</a>, or add the network manually — RPC: <code>https://rpc.testnet.arc.network</code>, Chain ID: <code>5042002</code>.');
+      showToast('error', 'No wallet detected', 'Install MetaMask, or add Arc Testnet manually.');
+      return false;
+    }
+    try{
+      await window.ethereum.request({ method: 'wallet_addEthereumChain', params: [ARC_TESTNET] });
+      await window.ethereum.request({ method: 'eth_requestAccounts' });
+      showNote('Arc Testnet added/selected in your wallet ✓');
+      showToast('success', 'Network ready', 'Arc Testnet added and selected in your wallet.');
+      return true;
+    }catch(err){
+      const m = err && err.message ? err.message : 'unknown error';
+      showNote('Wallet did not complete the request: ' + m, true);
+      showToast('error', 'Connection failed', m);
+      return false;
+    }
+  }
+
+  walletBtn.addEventListener('click', async () => {
+    if(walletConnected){
+      walletConnected = false;
+      walletBtn.textContent = 'Connect Wallet';
+      walletBtn.classList.remove('connected');
+      showToast('info', 'Wallet disconnected', '');
+      return;
+    }
+    const ok = await addArcTestnet();
+    walletConnected = !!ok || !window.ethereum; // allow demo mode even without a wallet
+    walletBtn.textContent = walletConnected ? '0x4f...9aE2' : 'Connect Wallet';
+    walletBtn.classList.toggle('connected', walletConnected);
+  });
+
+  // ---- swap demo logic ----
+  const fromAmount = document.getElementById('fromAmount');
+  const toAmount = document.getElementById('toAmount');
+  const fromToken = document.getElementById('fromToken');
+  const toToken = document.getElementById('toToken');
+  const fromDot = document.getElementById('fromDot');
+  const toDot = document.getElementById('toDot');
+  const fromUsd = document.getElementById('fromUsd');
+  const toUsd = document.getElementById('toUsd');
+  const rateDisplay = document.getElementById('rateDisplay');
+  const swapBtn = document.getElementById('swapBtn');
+  const swapLabel = document.getElementById('swapLabel');
+  const flipBtn = document.getElementById('flipBtn');
+  const successBox = document.getElementById('successBox');
+  const maxBtn = document.getElementById('maxBtn');
+  const fromBalance = document.getElementById('fromBalance');
+
+  const DEMO_RATES = { 'USDC-EURC': 0.92, 'EURC-USDC': 1.086 };
+  const BALANCES = { USDC: 25.00, EURC: 0.00 };
+
+  function dotFor(sym){ return sym === 'USDC' ? ['usdc','$'] : ['eurc','€']; }
+
+  function refreshDots(){
+    const [fc, fl] = dotFor(fromToken.value);
+    const [tc, tl] = dotFor(toToken.value);
+    fromDot.className = 'coin-dot ' + fc; fromDot.textContent = fl;
+    toDot.className = 'coin-dot ' + tc; toDot.textContent = tl;
+    fromBalance.textContent = BALANCES[fromToken.value].toFixed(2);
+    document.getElementById('toBalance').textContent = BALANCES[toToken.value].toFixed(2);
+  }
+
+  function recalc(){
+    const pair = fromToken.value + '-' + toToken.value;
+    const rate = DEMO_RATES[pair] || 1;
+    rateDisplay.textContent = `1 ${fromToken.value} ≈ ${rate} ${toToken.value}`;
+    const amt = parseFloat(fromAmount.value);
+    if(!isNaN(amt) && amt > 0){
+      toAmount.value = (amt * rate).toFixed(4);
+      fromUsd.textContent = fromToken.value === 'USDC' ? `≈ $${amt.toFixed(2)}` : '';
+      toUsd.textContent = '';
+    }else{
+      toAmount.value = '';
+      fromUsd.textContent = '';
+    }
+    updateSwapState();
+  }
+
+  function updateSwapState(){
+    const amt = parseFloat(fromAmount.value);
+    successBox.classList.remove('show');
+    if(fromToken.value === toToken.value){
+      swapBtn.disabled = true; swapLabel.textContent = 'Choose two different tokens'; return;
+    }
+    if(isNaN(amt) || amt <= 0){
+      swapBtn.disabled = true; swapLabel.textContent = 'Enter an amount'; return;
+    }
+    if(amt > BALANCES[fromToken.value]){
+      swapBtn.disabled = true; swapLabel.textContent = 'Insufficient balance';
+      return;
+    }
+    swapBtn.disabled = false; swapLabel.textContent = `Swap ${fromToken.value} → ${toToken.value}`;
+  }
+
+  fromAmount.addEventListener('input', recalc);
+  fromToken.addEventListener('change', () => {
+    if(fromToken.value === toToken.value){
+      toToken.value = fromToken.value === 'USDC' ? 'EURC' : 'USDC';
+    }
+    refreshDots(); recalc();
+  });
+  toToken.addEventListener('change', () => {
+    if(toToken.value === fromToken.value){
+      fromToken.value = toToken.value === 'USDC' ? 'EURC' : 'USDC';
+    }
+    refreshDots(); recalc();
+  });
+  flipBtn.addEventListener('click', () => {
+    const f = fromToken.value, t = toToken.value;
+    fromToken.value = t; toToken.value = f;
+    refreshDots(); recalc();
+  });
+  maxBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    fromAmount.value = BALANCES[fromToken.value];
+    recalc();
+  });
+
+  document.querySelectorAll('.slip-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.slip-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('slipDisplay').textContent = btn.dataset.slip + '%';
+    });
+  });
+
+  function randHex(len){
+    let s=''; const c='0123456789abcdef';
+    for(let i=0;i<len;i++) s += c[Math.floor(Math.random()*16)];
+    return s;
+  }
+
+  swapBtn.addEventListener('click', () => {
+    if(swapBtn.disabled) return;
+    successBox.classList.remove('show');
+    swapBtn.classList.add('loading');
+    swapLabel.textContent = 'Swapping…';
+    swapBtn.disabled = true;
+    showToast('info', 'Swap submitted', `Swapping ${fromAmount.value} ${fromToken.value} → ${toToken.value}…`);
+    setTimeout(() => {
+      swapBtn.classList.remove('loading');
+      const amt = parseFloat(fromAmount.value);
+      const rate = DEMO_RATES[fromToken.value + '-' + toToken.value] || 1;
+      const received = (amt*rate).toFixed(4);
+      document.getElementById('outSent').textContent = `${amt} ${fromToken.value}`;
+      document.getElementById('outReceived').textContent = `${received} ${toToken.value}`;
+      document.getElementById('outTx').textContent = '0x' + randHex(64);
+      successBox.classList.add('show');
+      swapLabel.textContent = 'Swap complete ✓';
+      showToast('success', 'Swap complete', `Received ${received} ${toToken.value}.`);
+      setTimeout(() => { updateSwapState(); }, 1800);
+    }, 1300);
+  });
+
+  refreshDots();
+  updateSwapState();
+</script>
+</body>
+</html>
